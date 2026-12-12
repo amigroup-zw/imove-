@@ -9,27 +9,50 @@ Note: all timestamps are UTC (`timestamptz`). Primary keys are UUID.
 
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import datetime
 
 from sqlalchemy import (
+    JSON,
     BigInteger,
     CheckConstraint,
     DateTime,
     ForeignKey,
-    Identity,
     Index,
     Integer,
     Numeric,
     String,
     Text,
     UniqueConstraint,
+    Uuid,
     func,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
+from sqlalchemy.types import TypeDecorator
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
+
+# Portable column types. `JSON` maps to JSONB on PostgreSQL and JSON/TEXT on
+# SQLite (local/offline mode). `UUIDList` stores a list of UUIDs as JSON text on
+# both backends, replacing the PostgreSQL-only ARRAY type.
+JSONB = JSON
+UUID = Uuid
+
+
+class UUIDList(TypeDecorator):
+    impl = Text
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+        return json.dumps([str(v) for v in value])
+
+    def process_result_value(self, value, dialect):
+        if not value:
+            return None
+        return [uuid.UUID(v) for v in json.loads(value)]
 
 
 def uuid_pk() -> Mapped[uuid.UUID]:
@@ -225,7 +248,7 @@ class Event(Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
-    seq: Mapped[int] = mapped_column(BigInteger, Identity(), unique=True, nullable=False)
+    seq: Mapped[int] = mapped_column(BigInteger, unique=True, nullable=False)
     type: Mapped[str] = mapped_column(String(128), nullable=False)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     aggregate_type: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -302,7 +325,7 @@ class Objection(Base):
     proposal_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("proposals.id"), nullable=False)
     author_agent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("agents.id"))
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    evidence_ids: Mapped[list[uuid.UUID] | None] = mapped_column(ARRAY(UUID(as_uuid=True)))
+    evidence_ids: Mapped[list[uuid.UUID] | None] = mapped_column(UUIDList)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="open")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -317,7 +340,7 @@ class Evaluation(Base):
     evaluator_agent_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("agents.id"), nullable=False)
     verdict: Mapped[str] = mapped_column(String(16), nullable=False)  # support|oppose|abstain
     rationale: Mapped[str | None] = mapped_column(Text)
-    evidence_ids: Mapped[list[uuid.UUID] | None] = mapped_column(ARRAY(UUID(as_uuid=True)))
+    evidence_ids: Mapped[list[uuid.UUID] | None] = mapped_column(UUIDList)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -355,7 +378,7 @@ class Decision(Base):
     decided_by: Mapped[str] = mapped_column(String(16), nullable=False)  # user|agent|orchestrator
     decision: Mapped[str] = mapped_column(Text, nullable=False)
     rationale: Mapped[str | None] = mapped_column(Text)
-    evidence_ids: Mapped[list[uuid.UUID] | None] = mapped_column(ARRAY(UUID(as_uuid=True)))
+    evidence_ids: Mapped[list[uuid.UUID] | None] = mapped_column(UUIDList)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -422,7 +445,7 @@ class Verification(Base):
     criteria: Mapped[dict | None] = mapped_column(JSONB)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
     findings: Mapped[dict | None] = mapped_column(JSONB)
-    evidence_ids: Mapped[list[uuid.UUID] | None] = mapped_column(ARRAY(UUID(as_uuid=True)))
+    evidence_ids: Mapped[list[uuid.UUID] | None] = mapped_column(UUIDList)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

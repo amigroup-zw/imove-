@@ -72,7 +72,18 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
         expose_headers=["Last-Event-ID"],
+        allow_private_network=True,
     )
+
+    # Chrome Private Network Access: the Vercel (HTTPS) frontend calls a local
+    # backend at http://localhost. Chrome sends a preflight requesting access
+    # to the private network; grant it explicitly (mixed-content allows loopback).
+    @app.middleware("http")
+    async def private_network_access(request, call_next):
+        response = await call_next(request)
+        if request.headers.get("Access-Control-Request-Private-Network") == "true":
+            response.headers["Access-Control-Allow-Private-Network"] = "true"
+        return response
 
     app.include_router(api_router)
 

@@ -12,7 +12,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app import models
@@ -81,12 +81,14 @@ class EventStore:
 
         try:
             rows = [_to_row(e) for e in events]
+
+            # Assign global seq explicitly (portable across Postgres + SQLite).
+            max_seq = (await session.execute(select(func.max(models.Event.seq)))).scalar() or 0
+            for i, row in enumerate(rows, start=1):
+                row.seq = max_seq + i
+
             session.add_all(rows)
             await session.flush()
-
-            # Fetch server-generated seq for each row.
-            for row in rows:
-                await session.refresh(row, attribute_names=["seq"])
 
             for row in rows:
                 session.add(models.Outbox(event_id=row.id))
