@@ -11,6 +11,9 @@ RUN pip install --upgrade pip && pip install -e ".[dev]"
 
 COPY . .
 
+# Ensure the entrypoint is executable (Windows line endings are normalized).
+RUN sed -i 's/\r$//' start.sh && chmod +x start.sh
+
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["./start.sh"]

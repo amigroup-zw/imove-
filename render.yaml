@@ -1,0 +1,36 @@
+# Render Blueprint — one-click deployment of the imove backend.
+#
+# The imove backend is a modular monolith: the API (FastAPI/uvicorn) and the
+# durable orchestration worker run in a single container (see apps/backend/start.sh).
+#
+# Use this with Render's "New + Blueprint", OR deploy on Railway (which
+# auto-detects the Dockerfile at apps/backend/Dockerfile).
+#
+# Set DATABASE_URL to a managed Postgres (Neon is free): postgres://user:pass@host/db
+# (the app rewrites the scheme to asyncpg automatically).
+services:
+  - type: web
+    name: imove
+    runtime: docker
+    dockerfilePath: ./apps/backend/Dockerfile
+    dockerContext: ./apps/backend
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: OBJECT_STORE_ENDPOINT
+        sync: false
+      - key: OBJECT_STORE_ACCESS_KEY
+        sync: false
+      - key: OBJECT_STORE_SECRET_KEY
+        sync: false
+      - key: OBJECT_STORE_BUCKET
+        value: imove
+      - key: OBJECT_STORE_REGION
+        value: us-east-1
+      - key: DEFAULT_MISSION_BUDGET_MINOR
+        value: "500"
+      - key: WORKER_LEASE_SECONDS
+        value: "60"

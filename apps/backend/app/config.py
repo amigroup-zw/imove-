@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,6 +13,17 @@ class Settings(BaseSettings):
 
     # Database
     database_url: str = "postgresql+asyncpg://imove:imove@localhost:5432/imove"
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: object) -> object:
+        """Accept `postgres://` / `postgresql://` from managed providers (Neon,
+        Render, Railway) and rewrite to the asyncpg driver scheme."""
+        if isinstance(value, str) and "://" in value:
+            scheme, rest = value.split("://", 1)
+            if scheme in ("postgres", "postgresql"):
+                return f"postgresql+asyncpg://{rest}"
+        return value
 
     # Object storage
     object_store_endpoint: str = "http://localhost:9000"
