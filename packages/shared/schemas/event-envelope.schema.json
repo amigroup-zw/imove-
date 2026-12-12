@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://imove.local/schemas/event-envelope.schema.json",
+  "title": "EventEnvelope",
+  "description": "Common envelope every imove event carries (document 05 §2).",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "version",
+    "occurred_at",
+    "correlation_id",
+    "actor",
+    "aggregate",
+    "payload",
+    "seq"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "format": "uuid", "description": "Event id; also the idempotency key." },
+    "seq": { "type": "integer", "minimum": 1, "description": "Global ordering, assigned by the store." },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_.]*$",
+      "description": "Event type: {aggregate}.{action_past_tense}."
+    },
+    "version": { "type": "integer", "minimum": 1, "description": "Event schema version." },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "correlation_id": { "type": "string", "format": "uuid", "description": "Mission id that groups the event." },
+    "causation_id": { "type": ["string", "null"], "format": "uuid", "description": "Upstream event/command id." },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["user", "agent", "system"] },
+        "id": { "type": ["string", "null"], "format": "uuid" }
+      }
+    },
+    "aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "version"],
+      "properties": {
+        "type": { "type": "string" },
+        "id": { "type": "string", "format": "uuid" },
+        "version": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "payload": { "type": "object", "description": "Event-specific body." }
+  }
+}
