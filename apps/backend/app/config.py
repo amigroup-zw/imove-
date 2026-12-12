@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     # Sessions
     session_ttl_seconds: int = 86400
 
+    # Desktop bridge shared secret (empty = desktop control disabled)
+    desktop_bridge_token: str = ""
+
     # Agent runtime
     llm_provider: str = ""
     llm_model: str = ""

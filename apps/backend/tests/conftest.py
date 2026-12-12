@@ -24,7 +24,7 @@ async def db_session_factory():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-    factory = async_sessionmaker(engine, expire_on_commit=False, eager_defaults=True)
+    factory = async_sessionmaker(engine, expire_on_commit=False)
     yield factory
 
     async with engine.begin() as conn:

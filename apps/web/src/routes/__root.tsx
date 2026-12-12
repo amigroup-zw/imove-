@@ -7,6 +7,7 @@ import {
   CircleDot,
   Cpu,
   FlaskConical,
+  Monitor,
   Radio,
   ShieldCheck,
 } from "lucide-react";
@@ -16,7 +17,7 @@ import { StatusDot } from "@/components/ui/status";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
-  to: "/" | "/theatre" | "/approvals" | "/memory";
+  to: "/" | "/theatre" | "/approvals" | "/memory" | "/desktop";
   label: string;
   icon: typeof Activity;
   match?: (path: string) => boolean;
@@ -34,6 +35,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: ShieldCheck,
         match: (p) => p.startsWith("/approvals"),
       },
+      { to: "/desktop", label: "Desktop Control", icon: Monitor },
     ],
   },
   {
@@ -54,6 +56,7 @@ function pageTitle(path: string): string {
   if (path === "/theatre") return "Agent Theatre";
   if (path.startsWith("/approvals")) return "Approvals";
   if (path.startsWith("/memory")) return "Memory";
+  if (path.startsWith("/desktop")) return "Desktop Control";
   if (path.startsWith("/missions/")) return "Mission Workspace";
   if (path === "/login") return "Sign in";
   return "imove";

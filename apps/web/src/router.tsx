@@ -7,6 +7,7 @@ import { Login } from "./routes/login";
 import { MissionWorkspace } from "./routes/missions.$missionId";
 import { Approvals } from "./routes/approvals";
 import { Memory } from "./routes/memory";
+import { DesktopControl } from "./routes/desktop";
 
 // React Flow is heavy — load the Agent Theatre only when visited.
 const AgentTheatre = lazy(() =>
@@ -57,6 +58,12 @@ const memoryRoute = createRoute({
   component: Memory,
 });
 
+const desktopRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/desktop",
+  component: DesktopControl,
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
@@ -64,6 +71,7 @@ const routeTree = rootRoute.addChildren([
   theatreRoute,
   approvalsRoute,
   memoryRoute,
+  desktopRoute,
 ]);
 
 export const router = createRouter({ routeTree });

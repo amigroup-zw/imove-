@@ -154,6 +154,29 @@ amendments are new ADRs, not edits.
 
 ---
 
+## ADR-013 — WebSockets adopted for desktop control (reverses ADR-007 deferral)
+
+- **Decision:** WebSockets are now adopted for **remote desktop control of BAND
+  Desktop**. A local bridge agent captures the BAND window and injects input;
+  the backend relays frames and input between the bridge and a browser viewer.
+- **Why now (evidence):** unlike the SSE-based agent event stream (which stays
+  unidirectional), desktop control is genuinely **bidirectional and
+  low-latency**: video-like frames flow bridge → viewer while pointer/keyboard
+  events flow viewer → bridge. Polling or SSE cannot serve the input direction.
+  This is the "genuinely necessary" condition ADR-007 left open.
+- **Alternatives rejected:**
+  - Assuming a BAND Desktop integration API (explicitly unverified — ADR-012).
+  - A third-party remote-desktop service (paid, and leaks control to a vendor).
+  - Screen sharing without input (does not satisfy "control").
+- **Security constraints:** bridge uses a shared secret (`DESKTOP_BRIDGE_TOKEN`,
+  fail-closed when unset); viewers use their authenticated session; input is
+  scoped to the matched process window; queues are bounded; token travels in the
+  WS query string (TLS required in production).
+- **Consequence:** ADR-007's "defer WebSockets" remains correct for agent events;
+  this ADR adds WebSockets only for desktop control.
+
+---
+
 ## Open (unresolved) decisions
 
 | # | Question | When to decide |

@@ -31,9 +31,7 @@ engine = create_async_engine(
     echo=False,
 )
 
-SessionLocal = async_sessionmaker(
-    engine, class_=AsyncSession, expire_on_commit=False, eager_defaults=True
-)
+SessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 
 async def get_session() -> AsyncIterator[AsyncSession]:

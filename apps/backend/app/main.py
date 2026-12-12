@@ -31,6 +31,9 @@ def create_app() -> FastAPI:
         app.state.engine = OrchestrationEngine(
             SessionLocal, app.state.event_store, app.state.tool_gateway
         )
+        from app.desktop.relay import DesktopRelay
+
+        app.state.desktop_relay = DesktopRelay()
 
         dispatcher_task = asyncio.create_task(_dispatcher_loop(app))
 

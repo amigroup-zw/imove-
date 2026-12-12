@@ -49,6 +49,7 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
       DEFAULT_MISSION_BUDGET_MINOR: "500"
       WORKER_LEASE_SECONDS: "60"
+      DESKTOP_BRIDGE_TOKEN: ${DESKTOP_BRIDGE_TOKEN:-}
     depends_on:
       postgres:
         condition: service_healthy
