@@ -13,12 +13,15 @@ class Settings(BaseSettings):
 
     # Database
     database_url: str = "postgresql+asyncpg://imove:imove@localhost:5432/imove"
+    # Optional Unix socket host for Cloud SQL (e.g. /cloudsql/PROJECT:REGION:INSTANCE).
+    # When set, it overrides the host in database_url (Cloud Run + Cloud SQL pattern).
+    db_host: str = ""
 
     @field_validator("database_url", mode="before")
     @classmethod
     def _normalize_database_url(cls, value: object) -> object:
         """Accept `postgres://` / `postgresql://` from managed providers (Neon,
-        Render, Railway) and rewrite to the asyncpg driver scheme."""
+        Render, Railway, Cloud SQL) and rewrite to the asyncpg driver scheme."""
         if isinstance(value, str) and "://" in value:
             scheme, rest = value.split("://", 1)
             if scheme in ("postgres", "postgresql"):
