@@ -1,12 +1,17 @@
+import { lazy, Suspense } from "react";
 import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
 
 import { RootLayout } from "./routes/__root";
 import { MissionControl } from "./routes/index";
 import { Login } from "./routes/login";
 import { MissionWorkspace } from "./routes/missions.$missionId";
-import { AgentTheatre } from "./routes/theatre";
 import { Approvals } from "./routes/approvals";
 import { Memory } from "./routes/memory";
+
+// React Flow is heavy — load the Agent Theatre only when visited.
+const AgentTheatre = lazy(() =>
+  import("./routes/theatre").then((m) => ({ default: m.AgentTheatre })),
+);
 
 const rootRoute = createRootRoute({
   component: RootLayout,
@@ -33,7 +38,11 @@ const missionRoute = createRoute({
 const theatreRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/theatre",
-  component: AgentTheatre,
+  component: () => (
+    <Suspense fallback={<div className="p-6 text-sm text-fg-muted">Loading Agent Theatre…</div>}>
+      <AgentTheatre />
+    </Suspense>
+  ),
 });
 
 const approvalsRoute = createRoute({
